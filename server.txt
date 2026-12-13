@@ -1,0 +1,511 @@
+activity_main.xml:-
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="20dp">
+
+    <EditText
+        android:id="@+id/namexml"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:hint="Enter Name"
+        android:inputType="textPersonName"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <RadioGroup
+        android:id="@+id/radioGroupxml"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintTop_toBottomOf="@id/namexml"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <RadioButton
+            android:id="@+id/malexml"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Male"/>
+
+        <RadioButton
+            android:id="@+id/femalexml"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Female"/>
+
+    </RadioGroup>
+
+    <Spinner
+        android:id="@+id/spinner"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/radioGroupxml"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <EditText
+        android:id="@+id/datepicker"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:hint="Select Date and Time"
+        android:focusable="false"
+        android:clickable="true"
+        android:inputType="none"
+        app:layout_constraintTop_toBottomOf="@id/spinner"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <EditText
+        android:id="@+id/mobilexml"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:hint="Enter Mobile Number"
+        android:inputType="phone"
+        app:layout_constraintTop_toBottomOf="@id/datepicker"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+
+    <Button
+        android:id="@+id/button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Submit"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/confirmpasswordxml" />
+
+    <EditText
+        android:id="@+id/emailxml"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:hint="Enter Email"
+        android:inputType="textEmailAddress"
+        app:layout_constraintTop_toBottomOf="@id/mobilexml"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <EditText
+        android:id="@+id/passwordxml"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:hint="Enter Password"
+        android:inputType="textPassword"
+        app:layout_constraintTop_toBottomOf="@id/emailxml"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <EditText
+        android:id="@+id/confirmpasswordxml"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:hint="Confirm Password"
+        android:inputType="textPassword"
+        app:layout_constraintTop_toBottomOf="@id/passwordxml"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+
+    <Button
+        android:id="@+id/savebtn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Save Data"
+        app:layout_constraintTop_toBottomOf="@id/button"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <Button
+        android:id="@+id/readbtn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Read TXT"
+        app:layout_constraintTop_toBottomOf="@id/savebtn"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+
+MainActivity.xml:-
+package com.kindo.myapplication
+
+import android.content.Intent
+import androidx.appcompat.app.AppCompatActivity
+import android.os.Bundle
+import android.view.View
+import android.widget.*
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
+import java.util.Calendar
+import android.app.AlertDialog
+import java.io.File
+
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+
+
+        val name = findViewById<EditText>(R.id.namexml)
+        val mobile = findViewById<EditText>(R.id.mobilexml)
+        val date = findViewById<EditText>(R.id.datepicker)
+
+        val male = findViewById<RadioButton>(R.id.malexml)
+        val female = findViewById<RadioButton>(R.id.femalexml)
+
+        val spinner = findViewById<Spinner>(R.id.spinner)
+        val button = findViewById<Button>(R.id.button)
+
+
+        val courses = arrayOf("BCA","MCA","BBA","BTECH")
+
+        val adapter = ArrayAdapter(this,android.R.layout.simple_spinner_item,courses)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+
+        spinner.adapter = adapter
+
+
+        val email = findViewById<EditText>(R.id.emailxml)
+        val password = findViewById<EditText>(R.id.passwordxml)
+        val confirmPassword = findViewById<EditText>(R.id.confirmpasswordxml)
+
+
+        val savebtn = findViewById<Button>(R.id.savebtn)
+        val readbtn = findViewById<Button>(R.id.readbtn)
+
+        val dbHelper = DatabaseHelper(this)
+        // Date and Time Picker
+        date.setOnClickListener {
+
+            val c = Calendar.getInstance()
+
+            DatePickerDialog(this, { _, y, m, d ->
+
+                TimePickerDialog(this, { _, h, min ->
+
+                    date.setText("$d/${m + 1}/$y $h:$min")
+
+                }, c.get(Calendar.HOUR_OF_DAY),
+                    c.get(Calendar.MINUTE), true).show()
+
+            }, c.get(Calendar.YEAR),
+                c.get(Calendar.MONTH),
+                c.get(Calendar.DAY_OF_MONTH)).show()
+        }
+
+        button.setOnClickListener {
+
+            val nameValue = name.text.toString().trim()
+            val mobileValue = mobile.text.toString().trim()
+            val dateValue = date.text.toString().trim()
+
+            val emailValue = email.text.toString().trim()
+            val passwordValue = password.text.toString()
+            val confirmPasswordValue = confirmPassword.text.toString()
+
+            val genderValue = when {
+                male.isChecked -> "Male"
+                female.isChecked -> "Female"
+                else -> ""
+            }
+
+            if (nameValue.isEmpty()) {
+                Toast.makeText(this, "Please enter name", Toast.LENGTH_SHORT).show()
+            }
+            else if (genderValue.isEmpty()) {
+                Toast.makeText(this, "Please select gender", Toast.LENGTH_SHORT).show()
+            }
+            else if (dateValue.isEmpty()) {
+                Toast.makeText(this, "Please enter date", Toast.LENGTH_SHORT).show()
+            }
+            else if (mobileValue.isEmpty()) {
+                Toast.makeText(this, "Please enter mobile number", Toast.LENGTH_SHORT).show()
+            }
+            else if (mobileValue.length != 10) {
+                Toast.makeText(this, "Enter valid 10 digit mobile number", Toast.LENGTH_SHORT).show()
+            }else if (emailValue.isEmpty()) {
+                Toast.makeText(this, "Please enter email", Toast.LENGTH_SHORT).show()
+            }
+            else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(emailValue).matches()) {
+                Toast.makeText(this, "Enter valid email", Toast.LENGTH_SHORT).show()
+            }
+            else if (passwordValue.isEmpty()) {
+                Toast.makeText(this, "Please enter password", Toast.LENGTH_SHORT).show()
+            }
+            else if (passwordValue.length < 6) {
+                Toast.makeText(this, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show()
+            }
+            else if (confirmPasswordValue.isEmpty()) {
+                Toast.makeText(this, "Please confirm password", Toast.LENGTH_SHORT).show()
+            }
+            else if (passwordValue != confirmPasswordValue) {
+                Toast.makeText(this, "Passwords do not match", Toast.LENGTH_SHORT).show()
+            }
+            else {
+                val courseValue = spinner.selectedItem.toString()
+
+                val intent = Intent(this, MainActivity2::class.java)
+
+                intent.putExtra("name", nameValue)
+                intent.putExtra("mobile", mobileValue)
+                intent.putExtra("date", dateValue)
+                intent.putExtra("gender", genderValue)
+                intent.putExtra("course", courseValue)
+                intent.putExtra("email", emailValue)
+                intent.putExtra("password", passwordValue)
+
+                startActivity(intent)
+            }
+        }
+
+
+// SAVE DATA BUTTON
+
+        savebtn.setOnClickListener {
+
+            val nameValue = name.text.toString().trim()
+            val mobileValue = mobile.text.toString().trim()
+            val dateValue = date.text.toString().trim()
+            val emailValue = email.text.toString().trim()
+
+            val genderValue = when {
+                male.isChecked -> "Male"
+                female.isChecked -> "Female"
+                else -> ""
+            }
+
+            val courseValue = spinner.selectedItem.toString()
+
+            if (nameValue.isEmpty() || mobileValue.isEmpty() ||
+                dateValue.isEmpty() || emailValue.isEmpty() ||
+                genderValue.isEmpty()) {
+
+                Toast.makeText(this, "Fill all fields first", Toast.LENGTH_SHORT).show()
+
+            } else {
+
+                val inserted = dbHelper.insertData(
+                    nameValue,
+                    mobileValue,
+                    dateValue,
+                    genderValue,
+                    courseValue,
+                    emailValue
+                )
+
+                if (inserted) {
+
+                    // Export SQLite data into TXT file
+
+                    val allData = dbHelper.getData()
+
+                    openFileOutput("student.txt", MODE_PRIVATE).use {
+                        it.write(allData.toByteArray())
+                    }
+
+                    Toast.makeText(
+                        this,
+                        "Data Saved Successfully!",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                } else {
+
+                    Toast.makeText(
+                        this,
+                        "Data Not Saved",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+
+
+// READ TXT BUTTON
+
+        readbtn.setOnClickListener {
+
+            val file = File(filesDir, "student.txt")
+
+            if (file.exists()) {
+
+                val data = file.readText()
+
+                AlertDialog.Builder(this)
+                    .setTitle("Saved Student Data")
+                    .setMessage(
+                        if (data.isEmpty()) "No Data Found" else data
+                    )
+                    .setPositiveButton("OK", null)
+                    .show()
+
+            } else {
+
+                Toast.makeText(
+                    this,
+                    "TXT File Not Found",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+
+
+    }
+}
+
+Databasehelper.kt:-
+
+package com.kindo.myapplication
+
+import android.content.Context
+import android.content.ContentValues
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+
+class DatabaseHelper(context: Context) :
+    SQLiteOpenHelper(context, "StudentDB", null, 1) {
+
+    override fun onCreate(db: SQLiteDatabase) {
+
+        db.execSQL(
+            "CREATE TABLE students (" +
+                    "id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                    "name TEXT," +
+                    "mobile TEXT," +
+                    "date TEXT," +
+                    "gender TEXT," +
+                    "course TEXT," +
+                    "email TEXT)"
+        )
+    }
+
+    override fun onUpgrade(
+        db: SQLiteDatabase,
+        oldVersion: Int,
+        newVersion: Int
+    ) {
+        db.execSQL("DROP TABLE IF EXISTS students")
+        onCreate(db)
+    }
+
+    fun insertData(
+        name: String,
+        mobile: String,
+        date: String,
+        gender: String,
+        course: String,
+        email: String
+    ): Boolean {
+
+        val db = writableDatabase
+        val values = ContentValues()
+
+        values.put("name", name)
+        values.put("mobile", mobile)
+        values.put("date", date)
+        values.put("gender", gender)
+        values.put("course", course)
+        values.put("email", email)
+
+        return db.insert("students", null, values) != -1L
+    }
+
+    fun getData(): String {
+
+        val db = readableDatabase
+        val cursor = db.rawQuery("SELECT * FROM students", null)
+
+        val data = StringBuilder()
+
+        while (cursor.moveToNext()) {
+
+            data.append("ID: ${cursor.getInt(0)}\n")
+            data.append("Name: ${cursor.getString(1)}\n")
+            data.append("Mobile: ${cursor.getString(2)}\n")
+            data.append("Date: ${cursor.getString(3)}\n")
+            data.append("Gender: ${cursor.getString(4)}\n")
+            data.append("Course: ${cursor.getString(5)}\n")
+            data.append("Email: ${cursor.getString(6)}\n")
+            data.append("----------------------\n")
+        }
+
+        cursor.close()
+
+        return data.toString()
+    }
+}
+
+
+activity_main2.xml:-
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity2">
+
+    <TextView
+        android:id="@+id/result"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="22sp"
+        android:text="Your Details" />
+
+</LinearLayout>
+
+
+MainActivity2.kt:-
+package com.kindo.myapplication
+
+import androidx.appcompat.app.AppCompatActivity
+import android.os.Bundle
+import android.widget.TextView
+
+class MainActivity2 : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main2)
+
+        val result = findViewById<TextView>(R.id.result)
+
+
+        val name = intent.getStringExtra("name")
+        val mobile = intent.getStringExtra("mobile")
+        val date = intent.getStringExtra("date")
+        val gender = intent.getStringExtra("gender")
+        val course = intent.getStringExtra("course")
+        val email = intent.getStringExtra("email")
+        val password = intent.getStringExtra("password")
+
+        result.text = """
+            
+            Name: $name
+            
+            Mobile: $mobile
+            
+            Date: $date
+            
+            Gender: $gender
+            
+            Course: $course
+            
+            Email: $email
+
+            Password: $password
+            """
+            .trimIndent()
+
+
+    }
+}
