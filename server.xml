@@ -1273,6 +1273,27 @@ class MainActivity : AppCompatActivity() {
 
 
 
+     ================================gradient
+
+     Create gradient_bg.xml inside res/drawable.
+
+
+xml
+
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <gradient
+        android:startColor="#667EEA"
+        android:centerColor="#764BA2"
+        android:endColor="#6B8DD6"
+        android:angle="45"
+        android:type="linear"/>
+
+    <corners android:radius="12dp"/>
+
+</shape>
+
 
 
             
