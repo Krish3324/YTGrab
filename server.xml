@@ -1296,4 +1296,109 @@ xml
 
 
 
+
+     ==========================boradcast Airplane=================
+
+     AirplaneModeReceiver.kt
+     
+package com.kindo.myapplication
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
+import android.widget.Toast
+
+class AirplaneModeReceiver : BroadcastReceiver() {
+
+    override fun onReceive(context: Context, intent: Intent) {
+
+        if (intent.action == Intent.ACTION_AIRPLANE_MODE_CHANGED) {
+
+            val isAirplaneModeOn = Settings.Global.getInt(
+                context.contentResolver,
+                Settings.Global.AIRPLANE_MODE_ON,
+                0
+            ) != 0
+
+            if (isAirplaneModeOn) {
+
+                Toast.makeText(
+                    context,
+                    "Airplane Mode ON",
+                    Toast.LENGTH_SHORT
+                ).show()
+
+            } else {
+
+                Toast.makeText(
+                    context,
+                    "Airplane Mode OFF",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+}
+
+
+
+
+
+
+
+===================
+
+     Mainactivity.kt inside class outsite on create()
+     private lateinit var airplaneReceiver: AirplaneModeReceiver
+
+
+======================
+     Now add this code inside onCreate(), after setContentView():
+
+
+kotlin
+// Initialize Broadcast Receiver
+
+airplaneReceiver = AirplaneModeReceiver()
+
+// Register Receiver
+
+val filter = android.content.IntentFilter(
+    Intent.ACTION_AIRPLANE_MODE_CHANGED
+)
+
+if (android.os.Build.VERSION.SDK_INT >= 33) {
+
+    registerReceiver(
+        airplaneReceiver,
+        filter,
+        Context.RECEIVER_EXPORTED
+    )
+
+} else {
+
+    registerReceiver(airplaneReceiver, filter)
+}
+
+
+     ================
+
+
+     import android.content.Context
+import android.content.Intent
+
+
+====================
+
+     Inside your MainActivity.kt, add this function outside onCreate():
+
+
+kotlin
+override fun onDestroy() {
+    super.onDestroy()
+
+    unregisterReceiver(airplaneReceiver)
+}
+
             
