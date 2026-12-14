@@ -1,1404 +1,313 @@
-activity_main.xml:-
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:padding="20dp">
+App.jsx:-
 
-    <EditText
-        android:id="@+id/namexml"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:hint="Enter Name"
-        android:inputType="textPersonName"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
 
-    <RadioGroup
-        android:id="@+id/radioGroupxml"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        app:layout_constraintTop_toBottomOf="@id/namexml"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+import React, { useState, useEffect } from 'react';
+import './App.css';
 
-        <RadioButton
-            android:id="@+id/malexml"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Male"/>
+function App() {
 
-        <RadioButton
-            android:id="@+id/femalexml"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Female"/>
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
+    const [age, setAge] = useState('');
 
-    </RadioGroup>
+    const [students, setStudents] = useState([]);
+    const [editId, setEditId] = useState(null);
 
-    <Spinner
-        android:id="@+id/spinner"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/radioGroupxml"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+    // READ OPERATION
+    const getStudents = async () => {
 
-    <EditText
-        android:id="@+id/datepicker"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:hint="Select Date and Time"
-        android:focusable="false"
-        android:clickable="true"
-        android:inputType="none"
-        app:layout_constraintTop_toBottomOf="@id/spinner"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        const response = await fetch(
+            'http://localhost:5000/students'
+        );
 
-    <EditText
-        android:id="@+id/mobilexml"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:hint="Enter Mobile Number"
-        android:inputType="phone"
-        app:layout_constraintTop_toBottomOf="@id/datepicker"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        const data = await response.json();
 
+        setStudents(data);
+    };
 
-    <Button
-        android:id="@+id/button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Submit"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/confirmpasswordxml" />
+    useEffect(() => {
+        getStudents();
+    }, []);
 
-    <EditText
-        android:id="@+id/emailxml"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:hint="Enter Email"
-        android:inputType="textEmailAddress"
-        app:layout_constraintTop_toBottomOf="@id/mobilexml"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+    // CREATE AND UPDATE OPERATION
+    const handleSubmit = async (e) => {
 
-    <EditText
-        android:id="@+id/passwordxml"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:hint="Enter Password"
-        android:inputType="textPassword"
-        app:layout_constraintTop_toBottomOf="@id/emailxml"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        e.preventDefault();
 
-    <EditText
-        android:id="@+id/confirmpasswordxml"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:hint="Confirm Password"
-        android:inputType="textPassword"
-        app:layout_constraintTop_toBottomOf="@id/passwordxml"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        const student = {
+            name,
+            email,
+            age
+        };
 
+        if (editId) {
 
-    <Button
-        android:id="@+id/savebtn"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Save Data"
-        app:layout_constraintTop_toBottomOf="@id/button"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
-
-    <Button
-        android:id="@+id/readbtn"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Read TXT"
-        app:layout_constraintTop_toBottomOf="@id/savebtn"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
-
-
-</androidx.constraintlayout.widget.ConstraintLayout>
-
-
-MainActivity.xml:-
-package com.kindo.myapplication
-
-import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
-import android.os.Bundle
-import android.view.View
-import android.widget.*
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
-import java.util.Calendar
-import android.app.AlertDialog
-import java.io.File
-
-class MainActivity : AppCompatActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-
-
-        val name = findViewById<EditText>(R.id.namexml)
-        val mobile = findViewById<EditText>(R.id.mobilexml)
-        val date = findViewById<EditText>(R.id.datepicker)
-
-        val male = findViewById<RadioButton>(R.id.malexml)
-        val female = findViewById<RadioButton>(R.id.femalexml)
-
-        val spinner = findViewById<Spinner>(R.id.spinner)
-        val button = findViewById<Button>(R.id.button)
-
-
-        val courses = arrayOf("BCA","MCA","BBA","BTECH")
-
-        val adapter = ArrayAdapter(this,android.R.layout.simple_spinner_item,courses)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-
-        spinner.adapter = adapter
-
-
-        val email = findViewById<EditText>(R.id.emailxml)
-        val password = findViewById<EditText>(R.id.passwordxml)
-        val confirmPassword = findViewById<EditText>(R.id.confirmpasswordxml)
-
-
-        val savebtn = findViewById<Button>(R.id.savebtn)
-        val readbtn = findViewById<Button>(R.id.readbtn)
-
-        val dbHelper = DatabaseHelper(this)
-        // Date and Time Picker
-        date.setOnClickListener {
-
-            val c = Calendar.getInstance()
-
-            DatePickerDialog(this, { _, y, m, d ->
-
-                TimePickerDialog(this, { _, h, min ->
-
-                    date.setText("$d/${m + 1}/$y $h:$min")
-
-                }, c.get(Calendar.HOUR_OF_DAY),
-                    c.get(Calendar.MINUTE), true).show()
-
-            }, c.get(Calendar.YEAR),
-                c.get(Calendar.MONTH),
-                c.get(Calendar.DAY_OF_MONTH)).show()
-        }
-
-        button.setOnClickListener {
-
-            val nameValue = name.text.toString().trim()
-            val mobileValue = mobile.text.toString().trim()
-            val dateValue = date.text.toString().trim()
-
-            val emailValue = email.text.toString().trim()
-            val passwordValue = password.text.toString()
-            val confirmPasswordValue = confirmPassword.text.toString()
-
-            val genderValue = when {
-                male.isChecked -> "Male"
-                female.isChecked -> "Female"
-                else -> ""
-            }
-
-            if (nameValue.isEmpty()) {
-                Toast.makeText(this, "Please enter name", Toast.LENGTH_SHORT).show()
-            }
-            else if (genderValue.isEmpty()) {
-                Toast.makeText(this, "Please select gender", Toast.LENGTH_SHORT).show()
-            }
-            else if (dateValue.isEmpty()) {
-                Toast.makeText(this, "Please enter date", Toast.LENGTH_SHORT).show()
-            }
-            else if (mobileValue.isEmpty()) {
-                Toast.makeText(this, "Please enter mobile number", Toast.LENGTH_SHORT).show()
-            }
-            else if (mobileValue.length != 10) {
-                Toast.makeText(this, "Enter valid 10 digit mobile number", Toast.LENGTH_SHORT).show()
-            }else if (emailValue.isEmpty()) {
-                Toast.makeText(this, "Please enter email", Toast.LENGTH_SHORT).show()
-            }
-            else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(emailValue).matches()) {
-                Toast.makeText(this, "Enter valid email", Toast.LENGTH_SHORT).show()
-            }
-            else if (passwordValue.isEmpty()) {
-                Toast.makeText(this, "Please enter password", Toast.LENGTH_SHORT).show()
-            }
-            else if (passwordValue.length < 6) {
-                Toast.makeText(this, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show()
-            }
-            else if (confirmPasswordValue.isEmpty()) {
-                Toast.makeText(this, "Please confirm password", Toast.LENGTH_SHORT).show()
-            }
-            else if (passwordValue != confirmPasswordValue) {
-                Toast.makeText(this, "Passwords do not match", Toast.LENGTH_SHORT).show()
-            }
-            else {
-                val courseValue = spinner.selectedItem.toString()
-
-                val intent = Intent(this, MainActivity2::class.java)
-
-                intent.putExtra("name", nameValue)
-                intent.putExtra("mobile", mobileValue)
-                intent.putExtra("date", dateValue)
-                intent.putExtra("gender", genderValue)
-                intent.putExtra("course", courseValue)
-                intent.putExtra("email", emailValue)
-                intent.putExtra("password", passwordValue)
-
-                startActivity(intent)
-            }
-        }
-
-
-// SAVE DATA BUTTON
-
-        savebtn.setOnClickListener {
-
-            val nameValue = name.text.toString().trim()
-            val mobileValue = mobile.text.toString().trim()
-            val dateValue = date.text.toString().trim()
-            val emailValue = email.text.toString().trim()
-
-            val genderValue = when {
-                male.isChecked -> "Male"
-                female.isChecked -> "Female"
-                else -> ""
-            }
-
-            val courseValue = spinner.selectedItem.toString()
-
-            if (nameValue.isEmpty() || mobileValue.isEmpty() ||
-                dateValue.isEmpty() || emailValue.isEmpty() ||
-                genderValue.isEmpty()) {
-
-                Toast.makeText(this, "Fill all fields first", Toast.LENGTH_SHORT).show()
-
-            } else {
-
-                val inserted = dbHelper.insertData(
-                    nameValue,
-                    mobileValue,
-                    dateValue,
-                    genderValue,
-                    courseValue,
-                    emailValue
-                )
-
-                if (inserted) {
-
-                    // Export SQLite data into TXT file
-
-                    val allData = dbHelper.getData()
-
-                    openFileOutput("student.txt", MODE_PRIVATE).use {
-                        it.write(allData.toByteArray())
-                    }
-
-                    Toast.makeText(
-                        this,
-                        "Data Saved Successfully!",
-                        Toast.LENGTH_SHORT
-                    ).show()
-
-                } else {
-
-                    Toast.makeText(
-                        this,
-                        "Data Not Saved",
-                        Toast.LENGTH_SHORT
-                    ).show()
+            // UPDATE
+            await fetch(
+                `http://localhost:5000/update/${editId}`,
+                {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(student)
                 }
-            }
-        }
-
-
-// READ TXT BUTTON
-
-        readbtn.setOnClickListener {
-
-            val file = File(filesDir, "student.txt")
-
-            if (file.exists()) {
-
-                val data = file.readText()
-
-                AlertDialog.Builder(this)
-                    .setTitle("Saved Student Data")
-                    .setMessage(
-                        if (data.isEmpty()) "No Data Found" else data
-                    )
-                    .setPositiveButton("OK", null)
-                    .show()
-
-            } else {
-
-                Toast.makeText(
-                    this,
-                    "TXT File Not Found",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-        }
-
-
-
-    }
-}
-
-Databasehelper.kt:-
-
-package com.kindo.myapplication
-
-import android.content.Context
-import android.content.ContentValues
-import android.database.sqlite.SQLiteDatabase
-import android.database.sqlite.SQLiteOpenHelper
-
-class DatabaseHelper(context: Context) :
-    SQLiteOpenHelper(context, "StudentDB", null, 1) {
-
-    override fun onCreate(db: SQLiteDatabase) {
-
-        db.execSQL(
-            "CREATE TABLE students (" +
-                    "id INTEGER PRIMARY KEY AUTOINCREMENT," +
-                    "name TEXT," +
-                    "mobile TEXT," +
-                    "date TEXT," +
-                    "gender TEXT," +
-                    "course TEXT," +
-                    "email TEXT)"
-        )
-    }
-
-    override fun onUpgrade(
-        db: SQLiteDatabase,
-        oldVersion: Int,
-        newVersion: Int
-    ) {
-        db.execSQL("DROP TABLE IF EXISTS students")
-        onCreate(db)
-    }
-
-    fun insertData(
-        name: String,
-        mobile: String,
-        date: String,
-        gender: String,
-        course: String,
-        email: String
-    ): Boolean {
-
-        val db = writableDatabase
-        val values = ContentValues()
-
-        values.put("name", name)
-        values.put("mobile", mobile)
-        values.put("date", date)
-        values.put("gender", gender)
-        values.put("course", course)
-        values.put("email", email)
-
-        return db.insert("students", null, values) != -1L
-    }
-
-    fun getData(): String {
-
-        val db = readableDatabase
-        val cursor = db.rawQuery("SELECT * FROM students", null)
-
-        val data = StringBuilder()
-
-        while (cursor.moveToNext()) {
-
-            data.append("ID: ${cursor.getInt(0)}\n")
-            data.append("Name: ${cursor.getString(1)}\n")
-            data.append("Mobile: ${cursor.getString(2)}\n")
-            data.append("Date: ${cursor.getString(3)}\n")
-            data.append("Gender: ${cursor.getString(4)}\n")
-            data.append("Course: ${cursor.getString(5)}\n")
-            data.append("Email: ${cursor.getString(6)}\n")
-            data.append("----------------------\n")
-        }
-
-        cursor.close()
-
-        return data.toString()
-    }
-}
-
-
-activity_main2.xml:-
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".MainActivity2">
-
-    <TextView
-        android:id="@+id/result"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textSize="22sp"
-        android:text="Your Details" />
-
-</LinearLayout>
-
-
-MainActivity2.kt:-
-package com.kindo.myapplication
-
-import androidx.appcompat.app.AppCompatActivity
-import android.os.Bundle
-import android.widget.TextView
-
-class MainActivity2 : AppCompatActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main2)
-
-        val result = findViewById<TextView>(R.id.result)
-
-
-        val name = intent.getStringExtra("name")
-        val mobile = intent.getStringExtra("mobile")
-        val date = intent.getStringExtra("date")
-        val gender = intent.getStringExtra("gender")
-        val course = intent.getStringExtra("course")
-        val email = intent.getStringExtra("email")
-        val password = intent.getStringExtra("password")
-
-        result.text = """
-            
-            Name: $name
-            
-            Mobile: $mobile
-            
-            Date: $date
-            
-            Gender: $gender
-            
-            Course: $course
-            
-            Email: $email
-
-            Password: $password
-            """
-            .trimIndent()
-
-
-    }
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-=======================roomdb==============================
-
-
-MainActivity.kt:-
-
-package com.kindo.myapplication
-
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
-import android.content.Intent
-import android.os.Bundle
-import android.widget.*
-import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
-import java.io.File
-import java.util.Calendar
-
-class MainActivity : AppCompatActivity() {
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        // Find XML Views
-
-        val name = findViewById<EditText>(R.id.namexml)
-        val mobile = findViewById<EditText>(R.id.mobilexml)
-        val date = findViewById<EditText>(R.id.datepicker)
-
-        val male = findViewById<RadioButton>(R.id.malexml)
-        val female = findViewById<RadioButton>(R.id.femalexml)
-
-        val spinner = findViewById<Spinner>(R.id.spinner)
-
-        val button = findViewById<Button>(R.id.button)
-        val savebtn = findViewById<Button>(R.id.savebtn)
-        val readbtn = findViewById<Button>(R.id.readbtn)
-
-        val email = findViewById<EditText>(R.id.emailxml)
-        val password = findViewById<EditText>(R.id.passwordxml)
-        val confirmPassword =
-            findViewById<EditText>(R.id.confirmpasswordxml)
-
-        // Room Database
-
-        val db = StudentDatabase.getDatabase(this)
-
-        // Spinner
-
-        val courses = arrayOf("BCA", "MCA", "BBA", "BTECH")
-
-        val adapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_spinner_item,
-            courses
-        )
-
-        adapter.setDropDownViewResource(
-            android.R.layout.simple_spinner_dropdown_item
-        )
-
-        spinner.adapter = adapter
-
-        // Date and Time Picker
-
-        date.setOnClickListener {
-
-            val c = Calendar.getInstance()
-
-            DatePickerDialog(this, { _, y, m, d ->
-
-                TimePickerDialog(this, { _, h, min ->
-
-                    date.setText("$d/${m + 1}/$y $h:$min")
-
-                },
-                    c.get(Calendar.HOUR_OF_DAY),
-                    c.get(Calendar.MINUTE),
-                    true
-                ).show()
-
-            },
-                c.get(Calendar.YEAR),
-                c.get(Calendar.MONTH),
-                c.get(Calendar.DAY_OF_MONTH)
-            ).show()
-        }
-
-        // SUBMIT BUTTON
-
-        button.setOnClickListener {
-
-            val nameValue = name.text.toString().trim()
-            val mobileValue = mobile.text.toString().trim()
-            val dateValue = date.text.toString().trim()
-            val emailValue = email.text.toString().trim()
-
-            val passwordValue = password.text.toString()
-            val confirmPasswordValue = confirmPassword.text.toString()
-
-            val genderValue = when {
-                male.isChecked -> "Male"
-                female.isChecked -> "Female"
-                else -> ""
-            }
-
-            if (nameValue.isEmpty()) {
-                Toast.makeText(this, "Please enter name", Toast.LENGTH_SHORT).show()
-            }
-            else if (genderValue.isEmpty()) {
-                Toast.makeText(this, "Please select gender", Toast.LENGTH_SHORT).show()
-            }
-            else if (dateValue.isEmpty()) {
-                Toast.makeText(this, "Please enter date", Toast.LENGTH_SHORT).show()
-            }
-            else if (mobileValue.isEmpty()) {
-                Toast.makeText(this, "Please enter mobile number", Toast.LENGTH_SHORT).show()
-            }
-            else if (mobileValue.length != 10) {
-                Toast.makeText(this, "Enter valid 10 digit mobile number", Toast.LENGTH_SHORT).show()
-            }
-            else if (emailValue.isEmpty()) {
-                Toast.makeText(this, "Please enter email", Toast.LENGTH_SHORT).show()
-            }
-            else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(emailValue).matches()) {
-                Toast.makeText(this, "Enter valid email", Toast.LENGTH_SHORT).show()
-            }
-            else if (passwordValue.isEmpty()) {
-                Toast.makeText(this, "Please enter password", Toast.LENGTH_SHORT).show()
-            }
-            else if (passwordValue.length < 6) {
-                Toast.makeText(this, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show()
-            }
-            else if (confirmPasswordValue.isEmpty()) {
-                Toast.makeText(this, "Please confirm password", Toast.LENGTH_SHORT).show()
-            }
-            else if (passwordValue != confirmPasswordValue) {
-                Toast.makeText(this, "Passwords do not match", Toast.LENGTH_SHORT).show()
-            }
-            else {
-
-                val courseValue = spinner.selectedItem.toString()
-
-                val intent = Intent(this, MainActivity2::class.java)
-
-                intent.putExtra("name", nameValue)
-                intent.putExtra("mobile", mobileValue)
-                intent.putExtra("date", dateValue)
-                intent.putExtra("gender", genderValue)
-                intent.putExtra("course", courseValue)
-                intent.putExtra("email", emailValue)
-
-                startActivity(intent)
-            }
-        }
-
-        // SAVE DATA BUTTON - ROOM DATABASE
-
-        savebtn.setOnClickListener {
-
-            val nameValue = name.text.toString().trim()
-            val mobileValue = mobile.text.toString().trim()
-            val dateValue = date.text.toString().trim()
-            val emailValue = email.text.toString().trim()
-
-            val genderValue = when {
-                male.isChecked -> "Male"
-                female.isChecked -> "Female"
-                else -> ""
-            }
-
-            val courseValue = spinner.selectedItem.toString()
-
-            if (nameValue.isEmpty() ||
-                mobileValue.isEmpty() ||
-                dateValue.isEmpty() ||
-                emailValue.isEmpty() ||
-                genderValue.isEmpty()
-            ) {
-
-                Toast.makeText(
-                    this,
-                    "Fill all fields first",
-                    Toast.LENGTH_SHORT
-                ).show()
-
-            } else if (mobileValue.length != 10) {
-
-                Toast.makeText(
-                    this,
-                    "Enter valid 10 digit mobile number",
-                    Toast.LENGTH_SHORT
-                ).show()
-
-            } else if (!android.util.Patterns.EMAIL_ADDRESS
-                    .matcher(emailValue).matches()) {
-
-                Toast.makeText(
-                    this,
-                    "Enter valid email",
-                    Toast.LENGTH_SHORT
-                ).show()
-
-            } else {
-
-                // Create Student Object
-
-                val student = Student(
-                    name = nameValue,
-                    mobile = mobileValue,
-                    date = dateValue,
-                    gender = genderValue,
-                    course = courseValue,
-                    email = emailValue
-                )
-
-                // Insert Data into Room Database
-
-                lifecycleScope.launch {
-
-                    val inserted = db.studentDao().insertStudent(student)
-
-                    if (inserted > 0) {
-
-                        // Get All Data from Room Database
-
-                        val allStudents =
-                            db.studentDao().getAllStudents()
-
-                        // Convert Database Data into TXT Format
-
-                        val allData = allStudents.joinToString(
-                            separator = "\n----------------------\n"
-                        ) { s ->
-
-                            """
-                            ID: ${s.id}
-                            Name: ${s.name}
-                            Mobile: ${s.mobile}
-                            Date: ${s.date}
-                            Gender: ${s.gender}
-                            Course: ${s.course}
-                            Email: ${s.email}
-                            """.trimIndent()
-                        }
-
-                        // Save Data into TXT File
-
-                        openFileOutput(
-                            "student.txt",
-                            MODE_PRIVATE
-                        ).use {
-
-                            it.write(allData.toByteArray())
-                        }
-
-                        Toast.makeText(
-                            this@MainActivity,
-                            "Data Saved Successfully!",
-                            Toast.LENGTH_SHORT
-                        ).show()
-
-                    } else {
-
-                        Toast.makeText(
-                            this@MainActivity,
-                            "Data Not Saved",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
+            );
+
+            alert('Student Updated Successfully');
+
+            setEditId(null);
+
+        } else {
+
+            // CREATE
+            await fetch(
+                'http://localhost:5000/add',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(student)
                 }
-            }
+            );
+
+            alert('Student Added Successfully');
         }
 
-        // READ TXT BUTTON
+        setName('');
+        setEmail('');
+        setAge('');
 
-        readbtn.setOnClickListener {
+        getStudents();
+    };
 
-            val file = File(filesDir, "student.txt")
+    // EDIT OPERATION
+    const editStudent = (student) => {
 
-            if (file.exists()) {
+        setName(student.name);
+        setEmail(student.email);
+        setAge(student.age);
 
-                val data = file.readText()
+        setEditId(student._id);
+    };
 
-                android.app.AlertDialog.Builder(this)
-                    .setTitle("Saved Student Data")
-                    .setMessage(
-                        if (data.isEmpty()) "No Data Found" else data
-                    )
-                    .setPositiveButton("OK", null)
-                    .show()
+    // DELETE OPERATION
+    const deleteStudent = async (id) => {
 
-            } else {
-
-                Toast.makeText(
-                    this,
-                    "TXT File Not Found",
-                    Toast.LENGTH_SHORT
-                ).show()
+        await fetch(
+            `http://localhost:5000/delete/${id}`,
+            {
+                method: 'DELETE'
             }
-        }
+        );
+
+        alert('Student Deleted Successfully');
+
+        getStudents();
+    };
+
+    return (
+        <div className="container">
+
+            <h1>Student Management System</h1>
+
+            <form onSubmit={handleSubmit}>
+
+                <input
+                    type="text"
+                    placeholder="Enter Name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                />
+
+                <input
+                    type="email"
+                    placeholder="Enter Email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                />
+
+                <input
+                    type="number"
+                    placeholder="Enter Age"
+                    value={age}
+                    onChange={(e) => setAge(e.target.value)}
+                    required
+                />
+
+                <button type="submit">
+                    {editId ? 'Update Student' : 'Add Student'}
+                </button>
+
+            </form>
+
+            <h2>Student Records</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Age</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {students.map((student) => (
+
+                        <tr key={student._id}>
+
+                            <td>{student.name}</td>
+                            <td>{student.email}</td>
+                            <td>{student.age}</td>
+
+                            <td>
+                                <button
+                                    onClick={() => editStudent(student)}
+                                >
+                                    Edit
+                                </button>
+
+                                <button
+                                    onClick={() => deleteStudent(student._id)}
+                                >
+                                    Delete
+                                </button>
+                            </td>
+
+                        </tr>
+
+                    ))}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    );
+}
+
+export default App;
+
+
+
+server.js:-
+
+
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+
+const app = express();
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// Import Model
+const Student = require('./models/Student');
+
+// MongoDB Connection
+mongoose.connect('mongodb://127.0.0.1:27017/firstprac')
+.then(() => {
+    console.log('MongoDB Connected Successfully');
+})
+.catch((err) => {
+    console.log(err);
+});
+
+// CREATE - Insert Student
+app.post('/add', async (req, res) => {
+    const student = new Student(req.body);
+
+    await student.save();
+
+    res.send('Student Added Successfully');
+});
+
+// READ - Display Students
+app.get('/students', async (req, res) => {
+    const students = await Student.find();
+
+    res.json(students);
+});
+
+// UPDATE - Update Student
+app.put('/update/:id', async (req, res) => {
+    await Student.findByIdAndUpdate(
+        req.params.id,
+        req.body
+    );
+
+    res.send('Student Updated Successfully');
+});
+
+// DELETE - Delete Student
+app.delete('/delete/:id', async (req, res) => {
+    await Student.findByIdAndDelete(req.params.id);
+
+    res.send('Student Deleted Successfully');
+});
+
+// Server Start
+app.listen(5000, () => {
+    console.log('Server running on port 5000');
+});
+
+
+
+
+
+
+
+
+
+
+backend/models/Student.js:-
+
+
+
+
+const mongoose = require('mongoose');
+
+const studentSchema = new mongoose.Schema({
+    name: {
+        type: String,
+        required: true
+    },
+
+    email: {
+        type: String,
+        required: true
+    },
+
+    age: {
+        type: Number,
+        required: true
     }
-}
+});
 
+const Student = mongoose.model('Student', studentSchema);
 
+module.exports = Student;
 
 
 
-                
 
-===========>
 
-student.kt:-
 
 
-package com.kindo.myapplication
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
 
-@Entity(tableName = "students")
-data class Student(
 
-    @PrimaryKey(autoGenerate = true)
-    val id: Int = 0,
 
-    val name: String,
-    val mobile: String,
-    val date: String,
-    val gender: String,
-    val course: String,
-    val email: String
 
-)
 
 
 
-
-===========>
-
-studentDao
-
-
-package com.kindo.myapplication
-
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.Query
-
-@Dao
-interface StudentDao {
-
-    @Insert
-    suspend fun insertStudent(student: Student): Long
-
-    @Query("SELECT * FROM students")
-    suspend fun getAllStudents(): List<Student>
-
-}
-
-
-
-
-
-
-=========>
-
-StudentDatabase.kt
-
-
-
-package com.kindo.myapplication
-
-import android.content.Context
-import androidx.room.Database
-import androidx.room.Room
-import androidx.room.RoomDatabase
-
-@Database(
-    entities = [Student::class],
-    version = 1,
-    exportSchema = false
-)
-
-abstract class StudentDatabase : RoomDatabase() {
-
-    abstract fun studentDao(): StudentDao
-
-    companion object {
-
-        @Volatile
-        private var INSTANCE: StudentDatabase? = null
-
-        fun getDatabase(context: Context): StudentDatabase {
-
-            return INSTANCE ?: synchronized(this) {
-
-                val instance = Room.databaseBuilder(
-                    context.applicationContext,
-                    StudentDatabase::class.java,
-                    "StudentDatabase"
-                ).build()
-
-                INSTANCE = instance
-
-                instance
-            }
-        }
-    }
-}
-
-
-
-==================================customfilecreate
-
-
-
-        package com.example.textfilemanager
-
-import android.app.Activity
-import android.content.Intent
-import android.net.Uri
-import android.os.Bundle
-import android.widget.*
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
-import com.kindo.myapplication.R
-import java.io.BufferedReader
-import java.io.InputStreamReader
-import java.io.OutputStreamWriter
-import java.io.IOException
-import android.content.ContentProvider
-import android.content.Context
-
-class MainActivity : AppCompatActivity() {
-
-    private lateinit var edtContent: EditText
-    private lateinit var edtFileName: EditText
-    private lateinit var txtStatus: TextView
-    private lateinit var rbOverwrite: RadioButton
-
-    // File picker for reading
-    private val readFileLauncher =
-        registerForActivityResult(
-            ActivityResultContracts.OpenDocument()
-        ) { uri: Uri? ->
-
-            if (uri != null) {
-                readTextFile(uri)
-            }
-        }
-
-    // File picker for saving
-    private val saveFileLauncher =
-        registerForActivityResult(
-            ActivityResultContracts.CreateDocument("text/plain")
-        ) { uri: Uri? ->
-
-            if (uri != null) {
-                writeTextFile(uri)
-            }
-        }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        edtContent = findViewById(R.id.edtContent)
-        edtFileName = findViewById(R.id.edtFileName)
-        txtStatus = findViewById(R.id.txtStatus)
-        rbOverwrite = findViewById(R.id.rbOverwrite)
-
-        val btnRead = findViewById<Button>(R.id.btnRead)
-        val btnSave = findViewById<Button>(R.id.btnSave)
-
-        // Read button
-        btnRead.setOnClickListener {
-            readFileLauncher.launch(arrayOf("text/plain"))
-        }
-
-        // Save button
-        btnSave.setOnClickListener {
-            validateAndSave()
-        }
-    }
-
-    // --------------------------------
-    // READ TXT FILE
-    // --------------------------------
-
-    private fun readTextFile(uri: Uri) {
-
-        try {
-
-            val inputStream = contentResolver.openInputStream(uri)
-                ?: throw IOException("Unable to open file")
-
-            val content = inputStream.bufferedReader().use {
-                it.readText()
-            }
-
-            edtContent.setText(content)
-
-            txtStatus.text = "File read successfully!"
-
-        } catch (e: Exception) {
-
-            txtStatus.text = "Read Error: ${e.message}"
-        }
-    }
-
-    // --------------------------------
-    // VALIDATE AND SAVE FILE
-    // --------------------------------
-
-    private fun validateAndSave() {
-
-        val fileName = edtFileName.text.toString().trim()
-
-        val content = edtContent.text.toString()
-
-        // Check file name
-        if (fileName.isEmpty()) {
-
-            edtFileName.error = "Enter file name"
-            return
-        }
-
-        // Check invalid characters
-        if (fileName.contains(Regex("""[/\\:*?"<>|]"""))) {
-
-            edtFileName.error = "Invalid file name"
-            return
-        }
-
-        // Check extension
-        if (!fileName.endsWith(".txt", ignoreCase = true)) {
-
-            edtFileName.error = "File name must end with .txt"
-            return
-        }
-
-        // Check content
-        if (content.isBlank()) {
-
-            edtContent.error = "Enter some text before saving"
-            return
-        }
-
-        // Open Android save dialog
-        saveFileLauncher.launch(fileName)
-    }
-
-    // --------------------------------
-    // WRITE TXT FILE
-    // --------------------------------
-
-    private fun writeTextFile(uri: Uri) {
-
-        try {
-
-            val content = edtContent.text.toString()
-
-            val mode = if (rbOverwrite.isChecked) {
-                "wt"
-            } else {
-                "wa"
-            }
-
-            val outputStream =
-                contentResolver.openOutputStream(uri, mode)
-                    ?: throw IOException("Unable to create file")
-
-            OutputStreamWriter(outputStream, Charsets.UTF_8).use {
-                it.write(content)
-                it.flush()
-            }
-
-            txtStatus.text = "File saved successfully!"
-
-        } catch (e: Exception) {
-
-            txtStatus.text = "Write Error: ${e.message}"
-        }
-    }
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-            ==========================sms
-
-
-
-
-
-
-            package com.example.labsheetprogramms.labsheet
-import android.os.Bundle
-import android.widget.*
-import androidx.appcompat.app.AppCompatActivity
-import android.Manifest
-import android.telephony.SmsManager
-import androidx.core.app.ActivityCompat
-class MainActivity : AppCompatActivity() {
- override fun onCreate(savedInstanceState: Bundle?) {
- super.onCreate(savedInstanceState)
- setContentView(R.layout.activity_main)
- ActivityCompat.requestPermissions(this,
- arrayOf(Manifest.permission.SEND_SMS), 1)
- findViewById<Button>(R.id.btnSend).setOnClickListener {
- val no = findViewById<EditText>(R.id.etNo).text.toString()
- val msg = findViewById<EditText>(R.id.etMsg).text.toString()
-     getSystemService(SmsManager::class.java)
- .sendTextMessage(no, null, msg, null, null)
- Toast.makeText(this, "SMS Sent", Toast.LENGTH_SHORT).show()
- }
- }
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-     =======================playaudio
-
-
-
-
-     package com.example.labsheetprogramms.labsheet
-import android.os.Bundle
-import android.widget.*
-import androidx.appcompat.app.AppCompatActivity
-import android.Manifest
-import android.media.MediaPlayer
-import android.os.Environment
-import androidx.core.app.ActivityCompat
-class MainActivity : AppCompatActivity() {
- var mp: MediaPlayer? = null
- override fun onCreate(savedInstanceState: Bundle?) {
- super.onCreate(savedInstanceState)
- setContentView(R.layout.activity_main)
- ActivityCompat.requestPermissions(this,
- arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE), 1)
- val path = Environment.getExternalStorageDirectory().path + "/Music/song.mp3"
- findViewById<Button>(R.id.btnPlay).setOnClickListener {
-     if (mp == null) {
- mp = MediaPlayer().apply { setDataSource(path); prepare() }
- }
- mp?.start()
- }
- findViewById<Button>(R.id.btnPause).setOnClickListener { mp?.pause() }
- findViewById<Button>(R.id.btnStop).setOnClickListener {
- mp?.stop(); mp?.release(); mp = null
- }
- }
-}
-
-
-
-
-
-
-
-
-     =================click picture
-
-     package com.example.labsheetprogramms.labsheet
-import android.os.Bundle
-import android.widget.*
-import androidx.appcompat.app.AppCompatActivity
-import android.Manifest
-import android.graphics.Bitmap
-import android.provider.MediaStore
-import android.content.Intent
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.app.ActivityCompat
-class MainActivity : AppCompatActivity() {
- override fun onCreate(savedInstanceState: Bundle?) {
- super.onCreate(savedInstanceState)
- setContentView(R.layout.activity_main)
- ActivityCompat.requestPermissions(this,
- arrayOf(Manifest.permission.CAMERA), 1)
- val img = findViewById<ImageView>(R.id.img)
- val cam = registerForActivityResult(
- ActivityResultContracts.StartActivityForResult()) { r ->
- val bmp = r.data?.extras?.get("data") as? Bitmap
- img.setImageBitmap(bmp)
- }
- findViewById<Button>(R.id.btnCam).setOnClickListener {
- cam.launch(Intent(MediaStore.ACTION_IMAGE_CAPTURE))
-     }
- }
-}
-
-
-
-
-
-
-
-     ======================webview
-
-
-     <uses-permission android:name="android.permission.INTERNET"/>
-
-
-      <WebView
-        android:id="@+id/myWebView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"/>
-
-
-
-         private lateinit var myWebView: WebView
-
-
-     
-        myWebView = findViewById(R.id.myWebView)
-
-        // Enable JavaScript
-        myWebView.settings.javaScriptEnabled = true
-
-        // Open links inside WebView
-        myWebView.webViewClient = WebViewClient()
-
-        // Load website
-        myWebView.loadUrl("https://www.google.com")
-
-
-
-
-     ================================gradient
-
-     Create gradient_bg.xml inside res/drawable.
-
-
-xml
-
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <gradient
-        android:startColor="#667EEA"
-        android:centerColor="#764BA2"
-        android:endColor="#6B8DD6"
-        android:angle="45"
-        android:type="linear"/>
-
-    <corners android:radius="12dp"/>
-
-</shape>
-
-
-
-
-     ==========================boradcast Airplane=================
-
-     AirplaneModeReceiver.kt
-     
-package com.kindo.myapplication
-
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.provider.Settings
-import android.widget.Toast
-
-class AirplaneModeReceiver : BroadcastReceiver() {
-
-    override fun onReceive(context: Context, intent: Intent) {
-
-        if (intent.action == Intent.ACTION_AIRPLANE_MODE_CHANGED) {
-
-            val isAirplaneModeOn = Settings.Global.getInt(
-                context.contentResolver,
-                Settings.Global.AIRPLANE_MODE_ON,
-                0
-            ) != 0
-
-            if (isAirplaneModeOn) {
-
-                Toast.makeText(
-                    context,
-                    "Airplane Mode ON",
-                    Toast.LENGTH_SHORT
-                ).show()
-
-            } else {
-
-                Toast.makeText(
-                    context,
-                    "Airplane Mode OFF",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-        }
-    }
-}
-
-
-
-
-
-
-
-===================
-
-     Mainactivity.kt inside class outsite on create()
-     private lateinit var airplaneReceiver: AirplaneModeReceiver
-
-
-======================
-     Now add this code inside onCreate(), after setContentView():
-
-
-kotlin
-// Initialize Broadcast Receiver
-
-airplaneReceiver = AirplaneModeReceiver()
-
-// Register Receiver
-
-val filter = android.content.IntentFilter(
-    Intent.ACTION_AIRPLANE_MODE_CHANGED
-)
-
-if (android.os.Build.VERSION.SDK_INT >= 33) {
-
-    registerReceiver(
-        airplaneReceiver,
-        filter,
-        Context.RECEIVER_EXPORTED
-    )
-
-} else {
-
-    registerReceiver(airplaneReceiver, filter)
-}
-
-
-     ================
-
-
-     import android.content.Context
-import android.content.Intent
-
-
-====================
-
-     Inside your MainActivity.kt, add this function outside onCreate():
-
-
-kotlin
-override fun onDestroy() {
-    super.onDestroy()
-
-    unregisterReceiver(airplaneReceiver)
-}
-
-            
