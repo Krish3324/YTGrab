@@ -302,184 +302,418 @@ module.exports = Student;
 
 
 
-======================Axios=====================
+======================Axios and formik=====================
 
-only app.jsx
+server.js:-
+
+
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+// 1. MongoDB Connection
+mongoose.connect("mongodb://127.0.0.1:27017/studentDB")
+    .then(() => console.log("MongoDB Connected Successfully"))
+    .catch((err) => console.log(err));
+
+// 2. Create Schema
+const studentSchema = new mongoose.Schema({
+    name: {
+        type: String,
+        required: [true, "Name is required"],
+        trim: true,
+        minlength: [3, "Name must be at least 3 characters"]
+    },
+    email: {
+        type: String,
+        required: [true, "Email is required"],
+        unique: true,
+        lowercase: true,
+        trim: true,
+        match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Invalid email"]
+    },
+    phone: {
+        type: String,
+        required: [true, "Phone number is required"],
+        match: [/^[0-9]{10}$/, "Phone must be exactly 10 digits"]
+    },
+    age: {
+        type: Number,
+        required: [true, "Age is required"],
+        min: [1, "Age must be at least 1"],
+        max: [100, "Age cannot exceed 100"]
+    },
+    password: {
+    type: String,
+    required: true,
+    minlength: 6
+}
+});
+
+// 3. Create Model
+const Student = mongoose.model("Student", studentSchema);
+
+// 4. CREATE - Add Student
+app.post("/students", async (req, res) => {
+    try {
+        const student = await Student.create(req.body);
+        res.status(201).json(student);
+    } catch (err) {
+        res.status(400).json({ message: err.message });
+    }
+});
+
+// 5. READ - Get All Students
+app.get("/students", async (req, res) => {
+    try {
+        const students = await Student.find();
+        res.json(students);
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+// 6. UPDATE - Update Student
+app.put("/students/:id", async (req, res) => {
+    try {
+        const student = await Student.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { new: true, runValidators: true }
+        );
+
+        if (!student) {
+            return res.status(404).json({ message: "Student not found" });
+        }
+
+        res.json(student);
+    } catch (err) {
+        res.status(400).json({ message: err.message });
+    }
+});
+
+// 7. DELETE - Delete Student
+app.delete("/students/:id", async (req, res) => {
+    try {
+        const student = await Student.findByIdAndDelete(req.params.id);
+
+        if (!student) {
+            return res.status(404).json({ message: "Student not found" });
+        }
+
+        res.json({ message: "Student deleted successfully" });
+    } catch (err) {
+        res.status(400).json({ message: err.message });
+    }
+});
+
+// 8. Start Server
+app.listen(5000, () => {
+    console.log("Server running on port 5000");
+});
 
 
 
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import './App.css';
+
+
+App.jsx:-
+
+
+
+
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+
+const API = "http://localhost:5000/students";
 
 function App() {
 
-    const [name, setName] = useState('');
-    const [email, setEmail] = useState('');
-    const [age, setAge] = useState('');
+  const [students, setStudents] = useState([]);
+  const [editId, setEditId] = useState(null);
 
-    const [students, setStudents] = useState([]);
-    const [editId, setEditId] = useState(null);
+  // GET - Fetch Students
+  const getStudents = async () => {
+    try {
+      const res = await axios.get(API);
+      setStudents(res.data);
+    } catch (err) {
+      alert(err.response?.data?.message || "Error fetching students");
+    }
+  };
 
-    // READ - Get all students
-    const getStudents = async () => {
+  useEffect(() => {
+    getStudents();
+  }, []);
 
-        const response = await axios.get(
-            'http://localhost:5000/students'
-        );
+  // Formik + Yup Validation
+  const formik = useFormik({
+    initialValues: {
+      name: "",
+      email: "",
+      phone: "",
+      age: "",
+      password: "",
+      confirmPassword: ""
+    },
 
-        setStudents(response.data);
-    };
+    validationSchema: Yup.object({
+      name: Yup.string()
+        .trim()
+        .min(3, "Minimum 3 characters")
+        .required("Name is required"),
 
-    useEffect(() => {
-        getStudents();
-    }, []);
+      email: Yup.string()
+        .email("Invalid email")
+        .required("Email is required"),
 
-    // CREATE AND UPDATE
-    const handleSubmit = async (e) => {
+      phone: Yup.string()
+        .matches(/^[0-9]{10}$/, "Enter 10 digit phone number")
+        .required("Phone is required"),
 
-        e.preventDefault();
+      age: Yup.number()
+        .typeError("Age must be a number")
+        .integer("Age must be a whole number")
+        .min(1, "Minimum age is 1")
+        .max(100, "Maximum age is 100")
+        .required("Age is required"),
 
-        const student = {
-            name: name,
-            email: email,
-            age: age
-        };
+      password: Yup.string()
+        .min(6, "Minimum 6 characters")
+        .required("Password is required"),
 
+      confirmPassword: Yup.string()
+        .oneOf([Yup.ref("password")], "Password does not match")
+        .required("Confirm password is required"),
+    }),
+
+    onSubmit: async (values, { resetForm }) => {
+      try {
         if (editId) {
-
-            // UPDATE
-            await axios.put(
-                `http://localhost:5000/update/${editId}`,
-                student
-            );
-
-            alert('Student Updated Successfully');
-
-            setEditId(null);
-
+          // UPDATE
+          await axios.put(`${API}/${editId}`, values);
+          alert("Student Updated Successfully");
+          setEditId(null);
         } else {
-
-            // CREATE
-            await axios.post(
-                'http://localhost:5000/add',
-                student
-            );
-
-            alert('Student Added Successfully');
+          // CREATE
+          await axios.post(API, values);
+          alert("Student Added Successfully");
         }
 
-        setName('');
-        setEmail('');
-        setAge('');
-
+        resetForm();
         getStudents();
-    };
 
-    // EDIT
-    const editStudent = (student) => {
+      } catch (err) {
+        alert(err.response?.data?.message || "Something went wrong");
+      }
+    }
+  });
 
-        setName(student.name);
-        setEmail(student.email);
-        setAge(student.age);
+  // EDIT Student
+  const editStudent = (student) => {
+    setEditId(student._id);
 
-        setEditId(student._id);
-    };
+    formik.setValues({
+      name: student.name,
+      email: student.email,
+      phone: student.phone,
+      age: student.age,
+      password: "",
+      confirmPassword: ""
+    });
+  };
 
-    // DELETE
-    const deleteStudent = async (id) => {
-
-        await axios.delete(
-            `http://localhost:5000/delete/${id}`
-        );
-
-        alert('Student Deleted Successfully');
-
+  // DELETE Student
+  const deleteStudent = async (id) => {
+    if (window.confirm("Are you sure you want to delete?")) {
+      try {
+        await axios.delete(`${API}/${id}`);
+        alert("Student Deleted Successfully");
         getStudents();
-    };
+      } catch (err) {
+        alert(err.response?.data?.message || "Delete failed");
+      }
+    }
+  };
 
-    return (
-        <div className="container">
+  return (
+    <div style={{ padding: "30px", fontFamily: "Arial" }}>
 
-            <h1>Student Management System</h1>
+      <h1>Student CRUD Application</h1>
 
-            <form onSubmit={handleSubmit}>
+      <h2>{editId ? "Update Student" : "Add Student"}</h2>
 
-                <input
-                    type="text"
-                    placeholder="Enter Name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required
-                />
+      <form onSubmit={formik.handleSubmit}>
 
-                <input
-                    type="email"
-                    placeholder="Enter Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                />
+        <div>
+          <input
+            type="text"
+            name="name"
+            placeholder="Enter Name"
+            value={formik.values.name}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+          />
+          {formik.touched.name && formik.errors.name &&
+            <p style={{ color: "red" }}>{formik.errors.name}</p>}
+        </div>
 
-                <input
-                    type="number"
-                    placeholder="Enter Age"
-                    value={age}
-                    onChange={(e) => setAge(e.target.value)}
-                    required
-                />
+        <br />
 
-                <button type="submit">
-                    {editId ? 'Update Student' : 'Add Student'}
-                </button>
+        <div>
+          <input
+            type="email"
+            name="email"
+            placeholder="Enter Email"
+            value={formik.values.email}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+          />
+          {formik.touched.email && formik.errors.email &&
+            <p style={{ color: "red" }}>{formik.errors.email}</p>}
+        </div>
 
-            </form>
+        <br />
 
-            <h2>Student Records</h2>
+        <div>
+          <input
+            type="text"
+            name="phone"
+            placeholder="Enter Phone Number"
+            value={formik.values.phone}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+          />
+          {formik.touched.phone && formik.errors.phone &&
+            <p style={{ color: "red" }}>{formik.errors.phone}</p>}
+        </div>
 
-            <table>
+        <br />
 
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Age</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
+        <div>
+          <input
+            type="number"
+            name="age"
+            placeholder="Enter Age"
+            value={formik.values.age}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+          />
+          {formik.touched.age && formik.errors.age &&
+            <p style={{ color: "red" }}>{formik.errors.age}</p>}
+        </div>
 
-                <tbody>
+        <br />
 
-                    {students.map((student) => (
+        <div>
+          <input
+            type="password"
+            name="password"
+            placeholder="Enter Password *"
+            value={formik.values.password}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+          />
 
-                        <tr key={student._id}>
+          {formik.touched.password && formik.errors.password && (
+            <p style={{ color: "red" }}>{formik.errors.password}</p>
+          )}
 
-                            <td>{student.name}</td>
-                            <td>{student.email}</td>
-                            <td>{student.age}</td>
+          <br /><br />
 
-                            <td>
+          {/* Confirm Password */}
+          <input
+            type="password"
+            name="confirmPassword"
+            placeholder="Confirm Password *"
+            value={formik.values.confirmPassword}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+          />
 
-                                <button onClick={() => editStudent(student)}>
-                                    Edit
-                                </button>
+          {formik.touched.confirmPassword && formik.errors.confirmPassword && (
+            <p style={{ color: "red" }}>{formik.errors.confirmPassword}</p>
+          )}
 
-                                <button onClick={() => deleteStudent(student._id)}>
-                                    Delete
-                                </button>
+          <br /><br />
 
-                            </td>
-
-                        </tr>
-
-                    ))}
-
-                </tbody>
-
-            </table>
 
         </div>
-    );
+
+
+        <button type="submit">
+          {editId ? "Update Student" : "Add Student"}
+        </button>
+
+        {editId && (
+          <button
+            type="button"
+            onClick={() => {
+              setEditId(null);
+              formik.resetForm();
+            }}
+          >
+            Cancel
+          </button>
+        )}
+
+      </form>
+
+      <hr />
+
+      <h2>Student List</h2>
+
+      <table border="1" cellPadding="10" cellSpacing="0">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Age</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {students.map((student) => (
+            <tr key={student._id}>
+              <td>{student.name}</td>
+              <td>{student.email}</td>
+              <td>{student.phone}</td>
+              <td>{student.age}</td>
+
+              <td>
+                <button
+                  onClick={() => editStudent(student)}
+                >
+                  Edit
+                </button>
+
+                <button
+                  onClick={() => deleteStudent(student._id)}
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          ))}
+
+          {students.length === 0 && (
+            <tr>
+              <td colSpan="5">No Students Found</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+
+    </div>
+  );
 }
 
 export default App;
