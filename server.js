@@ -8,20 +8,18 @@ function App() {
 
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
+    const [phone, setPhone] = useState('');
     const [age, setAge] = useState('');
+    const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
 
     const [students, setStudents] = useState([]);
     const [editId, setEditId] = useState(null);
 
-    // READ OPERATION
+    // READ
     const getStudents = async () => {
-
-        const response = await fetch(
-            'http://localhost:5000/students'
-        );
-
+        const response = await fetch('http://localhost:5000/students');
         const data = await response.json();
-
         setStudents(data);
     };
 
@@ -29,88 +27,95 @@ function App() {
         getStudents();
     }, []);
 
-    // CREATE AND UPDATE OPERATION
+    // CREATE AND UPDATE
     const handleSubmit = async (e) => {
-
         e.preventDefault();
+
+        if (password !== confirmPassword) {
+            alert('Password does not match');
+            return;
+        }
 
         const student = {
             name,
             email,
-            age
+            phone,
+            age,
+            password
         };
 
         if (editId) {
 
             // UPDATE
-            await fetch(
-                `http://localhost:5000/update/${editId}`,
-                {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(student)
-                }
-            );
+            await fetch(`http://localhost:5000/update/${editId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(student)
+            });
 
             alert('Student Updated Successfully');
-
             setEditId(null);
 
         } else {
 
             // CREATE
-            await fetch(
-                'http://localhost:5000/add',
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(student)
-                }
-            );
+            await fetch('http://localhost:5000/add', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(student)
+            });
 
             alert('Student Added Successfully');
         }
 
         setName('');
         setEmail('');
+        setPhone('');
         setAge('');
+        setPassword('');
+        setConfirmPassword('');
 
         getStudents();
     };
 
-    // EDIT OPERATION
+    // EDIT
     const editStudent = (student) => {
 
         setName(student.name);
         setEmail(student.email);
+        setPhone(student.phone);
         setAge(student.age);
+
+        setPassword(student.password);
+        setConfirmPassword(student.password);
 
         setEditId(student._id);
     };
 
-    // DELETE OPERATION
+    // DELETE
     const deleteStudent = async (id) => {
 
-        await fetch(
-            `http://localhost:5000/delete/${id}`,
-            {
+        if (window.confirm('Are you sure you want to delete?')) {
+
+            await fetch(`http://localhost:5000/delete/${id}`, {
                 method: 'DELETE'
-            }
-        );
+            });
 
-        alert('Student Deleted Successfully');
-
-        getStudents();
+            alert('Student Deleted Successfully');
+            getStudents();
+        }
     };
 
     return (
         <div className="container">
 
             <h1>Student Management System</h1>
+
+            <h2>{editId ? 'Update Student' : 'Add Student'}</h2>
 
             <form onSubmit={handleSubmit}>
 
@@ -131,6 +136,14 @@ function App() {
                 />
 
                 <input
+                    type="text"
+                    placeholder="Enter Phone Number"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    required
+                />
+
+                <input
                     type="number"
                     placeholder="Enter Age"
                     value={age}
@@ -138,22 +151,56 @@ function App() {
                     required
                 />
 
+                <input
+                    type="password"
+                    placeholder="Enter Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                />
+
+                <input
+                    type="password"
+                    placeholder="Confirm Password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                />
+
                 <button type="submit">
                     {editId ? 'Update Student' : 'Add Student'}
                 </button>
+
+                {editId && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setEditId(null);
+                            setName('');
+                            setEmail('');
+                            setPhone('');
+                            setAge('');
+                            setPassword('');
+                            setConfirmPassword('');
+                        }}
+                    >
+                        Cancel
+                    </button>
+                )}
 
             </form>
 
             <h2>Student Records</h2>
 
-            <table>
+            <table border="1" cellPadding="10">
 
                 <thead>
                     <tr>
                         <th>Name</th>
                         <th>Email</th>
+                        <th>Phone</th>
                         <th>Age</th>
-                        <th>Action</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
 
@@ -165,18 +212,15 @@ function App() {
 
                             <td>{student.name}</td>
                             <td>{student.email}</td>
+                            <td>{student.phone}</td>
                             <td>{student.age}</td>
 
                             <td>
-                                <button
-                                    onClick={() => editStudent(student)}
-                                >
+                                <button onClick={() => editStudent(student)}>
                                     Edit
                                 </button>
 
-                                <button
-                                    onClick={() => deleteStudent(student._id)}
-                                >
+                                <button onClick={() => deleteStudent(student._id)}>
                                     Delete
                                 </button>
                             </td>
@@ -197,8 +241,10 @@ export default App;
 
 
 
-server.js:-
 
+
+
+server.js:-
 
 const express = require('express');
 const mongoose = require('mongoose');
@@ -206,76 +252,15 @@ const cors = require('cors');
 
 const app = express();
 
-// Middleware
 app.use(cors());
 app.use(express.json());
 
-// Import Model
-const Student = require('./models/Student');
-
 // MongoDB Connection
 mongoose.connect('mongodb://127.0.0.1:27017/firstprac')
-.then(() => {
-    console.log('MongoDB Connected Successfully');
-})
-.catch((err) => {
-    console.log(err);
-});
+.then(() => console.log('MongoDB Connected Successfully'))
+.catch((err) => console.log(err));
 
-// CREATE - Insert Student
-app.post('/add', async (req, res) => {
-    const student = new Student(req.body);
-
-    await student.save();
-
-    res.send('Student Added Successfully');
-});
-
-// READ - Display Students
-app.get('/students', async (req, res) => {
-    const students = await Student.find();
-
-    res.json(students);
-});
-
-// UPDATE - Update Student
-app.put('/update/:id', async (req, res) => {
-    await Student.findByIdAndUpdate(
-        req.params.id,
-        req.body
-    );
-
-    res.send('Student Updated Successfully');
-});
-
-// DELETE - Delete Student
-app.delete('/delete/:id', async (req, res) => {
-    await Student.findByIdAndDelete(req.params.id);
-
-    res.send('Student Deleted Successfully');
-});
-
-// Server Start
-app.listen(5000, () => {
-    console.log('Server running on port 5000');
-});
-
-
-
-
-
-
-
-
-
-
-backend/models/Student.js:-
-
-
-
-
-const mongoose = require('mongoose');
-
+// Schema
 const studentSchema = new mongoose.Schema({
     name: {
         type: String,
@@ -287,16 +272,76 @@ const studentSchema = new mongoose.Schema({
         required: true
     },
 
+    phone: {
+        type: String,
+        required: true
+    },
+
     age: {
         type: Number,
+        required: true
+    },
+
+    password: {
+        type: String,
         required: true
     }
 });
 
+// Model
 const Student = mongoose.model('Student', studentSchema);
 
-module.exports = Student;
+// CREATE
+app.post('/add', async (req, res) => {
+    try {
+        const student = new Student(req.body);
+        await student.save();
 
+        res.send('Student Added Successfully');
+    } catch (err) {
+        res.status(400).send(err.message);
+    }
+});
+
+// READ
+app.get('/students', async (req, res) => {
+    try {
+        const students = await Student.find();
+        res.json(students);
+    } catch (err) {
+        res.status(500).send(err.message);
+    }
+});
+
+// UPDATE
+app.put('/update/:id', async (req, res) => {
+    try {
+        await Student.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { runValidators: true }
+        );
+
+        res.send('Student Updated Successfully');
+    } catch (err) {
+        res.status(400).send(err.message);
+    }
+});
+
+// DELETE
+app.delete('/delete/:id', async (req, res) => {
+    try {
+        await Student.findByIdAndDelete(req.params.id);
+        res.send('Student Deleted Successfully');
+    } catch (err) {
+        res.status(400).send(err.message);
+    }
+});
+
+// Server Start
+app.listen(5000, () => {
+    console.log('Server running on port 5000');
+});
 
 
 
