@@ -764,5 +764,219 @@ function App() {
 export default App;
 
 
+=================fs code===========
+
+    registration form
+
+Server.js:
+const express = require("express"); 
+const fs = require("fs");
+const querystring = require("querystring"); 
+const app = express();
+app.get("/", (req, res) => {
+res.sendFile( dirname + "/form.html");
+});
+app.post("/submit", (req, res) => { 
+let data = "";
+req.on("data", (chunk) =>
+data += chunk;});
+req.on("end", () => {
+const student = querystring.parse(data);
+const details =
+"Name: " + student.name +
+"\nEnrollment Number: " + student.enrollment + 
+"\nEmail: " + student.email +
+"\nCourse: " + student.course + "\n\n"; 
+fs.appendFile("student.txt", details, (err) => { 
+if (err) {
+res.send("Errorstoring data");
+} else {
+res.send("Student details stored successfully");
+}});});});app.listen(3000, () => {
+
+console.log("Server running on http://localhost:3000");
+});
+form.html:
+<!DOCTYPE html>
+<html>
+<body>
+<form action="/submit" method="POST">
+Name: <input type="text" name="name"><br><br>
+Enrollment Number: <input type="text" name="enrollment"><br><br> 
+Email: <input type="email" name="email"><br><br>
+Course: <input type="text" name="course"><br><br>
+<button type="submit">Submit</button>
+</form>
+</body>
+</html>
 
 
+
+
+
+
+
+
+===========fs code for reading html file=============
+
+
+    Server.js:
+const fs = require("fs"); 
+fs.readFile("index.html", "utf8", (err, data) => { 
+if (err) {
+console.log("Error reading file");
+} else {
+fs.writeFile("content.txt", data, (err) => { 
+if (err) {
+console.log("Error writing file");
+} else {
+console.log("HTML content stored successfully in content.txt");
+}
+});
+}
+});
+Index.html:
+<!DOCTYPE html>
+<html>
+<body>
+<h1>Student Information</h1>
+<p>List of subjects:</p>
+<ul>
+<li>JavaScript</li>
+<li>Node.js</li>
+<li>React</li>
+<li>MongoDB</li>
+
+</ul>
+</body>
+</html>
+
+
+
+
+
+
+=================txt color change=========
+
+    App.jsx:
+import React, { useRef, useState } from "react"; 
+import "./App.css";
+function App() {
+const inputRef = useRef(null); 
+const [text, setText] = useState("");
+const [color, setColor] = useState("blue"); 
+const focusInput = () => { 
+inputRef.current.focus();
+};
+return (
+<div className="container">
+<h1>useRef Example</h1><br></br>
+<input 
+ref={inputRef} 
+type="text"
+placeholder="Enter text" 
+value={text}
+onChange={(e) => setText(e.target.value)} 
+style={{ color: color }}
+/><br></br>
+<select value={color} onChange={(e) => setColor(e.target.value)}>
+<option value="blue">Blue</option>
+<option value="red">Red</option>
+<option value="green">Green</option>
+<option value="purple">Purple</option>
+</select><br></br>
+    <button onClick={focusInput}>Focus Input</button><br></br>
+<h2 style={{ color: color }}>{text}</h2>
+</div>
+);
+    }
+
+
+==============routes,route,link==============
+
+    import React from "react";
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom"; 
+import "bootstrap/dist/css/bootstrap.min.css";
+function App() { 
+return (
+<BrowserRouter>
+{/* Header */}
+<header className="bg-dark p-3">
+<div className="container">
+<h3 className="text-white">My Website</h3>
+<div>
+<Link className="btn btn-light m-1" to="/">Home
+</Link>
+<Link className="btn btn-light m-1" to="/about"> 
+About
+</Link>
+<Link className="btn btn-light m-1" to="/services"> 
+Services
+</Link>
+<Link className="btn btn-light m-1" to="/products"> 
+Products
+</Link>
+<Link className="btn btn-light m-1" to="/contact"> 
+Contact
+</Link>
+</div>
+</div>
+
+</header>
+{/* Pages */}
+<Routes>
+<Route path="/" element={<Home />} />
+<Route path="/about" element={<About />} />
+<Route path="/services" element={<Services />} />
+<Route path="/products" element={<Products />} />
+<Route path="/contact" element={<Contact />} />
+</Routes>
+</BrowserRouter>
+);
+}
+function Home() {
+return <h1 className="text-center mt-5">Home Page</h1>;}
+function About() {
+return <h1 className="text-center mt-5">About Page</h1>;
+}
+function Services() {
+return <h1 className="text-center mt-5">Services Page</h1>;
+}
+function Products() {
+return <h1 className="text-center mt-5">Products Page</h1>;
+}
+function Contact() {
+return <h1 className="text-center mt-5">Contact Page</h1>;
+}
+export default App;
+
+
+
+
+    ==================display time============
+
+        CurrentTime.js:
+import React, { useState, useEffect } from "react";
+function CurrentTime() {
+const [time, setTime] = useState(new Date()); 
+useEffect(() => {
+const timer = setInterval(() => { 
+setTime(new Date()); }, 1000);
+return () => {
+clearInterval(timer);
+}; }, []);
+return (
+<div>
+<h2>Current Time</h2>
+<p>{time.toLocaleTimeString()}</p>
+<p>{time.toLocaleDateString()}</p>
+</div>
+);
+}
+export default CurrentTime;
+App.jsx:
+import CurrentTime from "./CurrentTime"; 
+function App() {
+return (<div>
+<CurrentTime />
+</div> ); }export default App;
