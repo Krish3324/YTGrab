@@ -980,3 +980,114 @@ function App() {
 return (<div>
 <CurrentTime />
 </div> ); }export default App;
+
+
+
+
+
+
+=======single file crud
+
+
+App.jsx:
+import React, { useState, useEffect } from "react";
+import { BrowserRouter, Routes, Route, Link, useNavigate, useParams } 
+from "react-router-dom";
+import axios from "axios";
+import "bootstrap/dist/css/bootstrap.min.css"; 
+const API = "https://fakestoreapi.com/products";
+function ProductList() {
+const [products, setProducts] = useState([]); 
+const [msg, setMsg] = useState("");
+useEffect(() => {
+axios.get(API).then((res) => setProducts(res.data));
+}, []);
+const remove = (id) => { 
+axios.delete(`${API}/${id}`).then(() => { 
+setProducts(products.filter((p) => p.id !== id)); 
+setMsg("Product deleted successfully");
+});
+};
+return (
+<div>
+<h3>Products</h3>
+{msg && <div className="alert alert-success">{msg}</div>}
+<table className="table table-bordered">
+<thead>
+<tr><th>ID</th><th>Title</th><th>Price</th><th>Action</th></tr>
+</thead>
+<tbody>
+{products.map((p) => (
+<tr key={p.id}>
+<td>{p.id}</td><td>{p.title}</td><td>${p.price}</td>
+<td>
+<Link className="btn btn-warning btn-sm me-2" 
+to={`/edit/${p.id}`}>Edit</Link>
+<button className="btn btn-danger btn-sm" 
+onClick={() => remove(p.id)}>Delete</button>
+</td>
+</tr>
+))}
+    </tbody>
+</table>
+</div>
+);
+}
+function ProductForm() { 
+const { id } = useParams();
+const navigate = useNavigate();
+const [product, setProduct] = useState({ title: "", price: "" });
+useEffect(() => {
+if (id) axios.get(`${API}/${id}`).then((res) => setProduct(res.data));
+}, [id]);
+const handleChange = (e) =>
+setProduct({ ...product, [e.target.name]: e.target.value });
+const handleSubmit = (e) => { 
+e.preventDefault();
+if (id) {
+axios.put(`${API}/${id}`, product).then(() => { 
+alert("Product updated successfully"); 
+navigate("/");
+});
+} else {
+axios.post(API, product).then(() => { 
+alert("Product added successfully"); 
+navigate("/");
+});
+}
+};
+return (
+<form onSubmit={handleSubmit}>
+<h3>{id ? "Edit Product" : "Add Product"}</h3>
+<label>Title</label>
+<input className="form-control mb-3" name="title" 
+value={product.title} onChange={handleChange} />
+<label>Price</label>
+<input className="form-control mb-3" name="price" 
+value={product.price} onChange={handleChange} />
+<button className="btn btn-primary">{id ? "Update" : "Add"} Product</button>
+</form>
+);
+}
+function App() { 
+return (
+<BrowserRouter>
+<nav className="navbar navbar-dark bg-dark px-3">
+
+ <span className="navbar-brand">Product App</span>
+<div>
+<Link className="btn btn-light btn-sm me-2" to="/">Products</Link>
+<Link className="btn btn-light btn-sm" to="/add">Add Product</Link>
+</div>
+</nav>
+<div className="container mt-4">
+<Routes>
+<Route path="/" element={<ProductList />} />
+<Route path="/add" element={<ProductForm />} />
+<Route path="/edit/:id" element={<ProductForm />} />
+</Routes>
+</div>
+</BrowserRouter>
+);
+}
+export default App   
