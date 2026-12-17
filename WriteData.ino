@@ -223,4 +223,117 @@ S - A0
  
 
 
-  ============================PULSE SENSOR=========================================
+  ============================ALL DATA TO THINGSPEAK OF SENSORS=========================================
+
+
+ #include <ESP8266WiFi.h>
+#include <ThingSpeak.h>
+#include <Wire.h>
+#include <Adafruit_ADS1X15.h>
+const char* ssid = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
+unsigned long channelID = 123456; // Replace
+const char* writeKey = "YOUR_WRITE_API_KEY";
+WiFiClient client;
+Adafruit_ADS1115 ads;
+#define IR_PIN D7
+#define TRIG_PIN D5
+#define ECHO_PIN D6 // ECHO through 1k/2k divider
+float distanceCm() {
+ digitalWrite(TRIG_PIN, LOW); delayMicroseconds(2);
+ digitalWrite(TRIG_PIN, HIGH); delayMicroseconds(10);
+ digitalWrite(TRIG_PIN, LOW);
+ unsigned long us = pulseIn(ECHO_PIN, HIGH, 30000UL);
+ return us == 0 ? -1.0 : us * 0.0343f / 2.0f;
+}
+void setup() {
+ Serial.begin(115200);
+ pinMode(IR_PIN, INPUT);
+ pinMode(TRIG_PIN, OUTPUT);
+ pinMode(ECHO_PIN, INPUT);
+ Wire.begin(D2, D1); // SDA, SCL
+ if (!ads.begin()) { Serial.println("ADS1115 missing"); while (1) delay(1000); }
+ ads.setGain(GAIN_ONE); // analog inputs must stay <= 3.3 V
+ WiFi.begin(ssid, password);
+ while (WiFi.status() != WL_CONNECTED) delay(500);
+ ThingSpeak.begin(client);
+}
+void loop() {
+ int ir = digitalRead(IR_PIN);
+ float dist = distanceCm();
+ int pulseRaw = ads.readADC_SingleEnded(0);
+ int ldrRaw = ads.readADC_SingleEnded(1);
+ int gasRaw = ads.readADC_SingleEnded(2);
+ ThingSpeak.setField(1, ir);
+ ThingSpeak.setField(2, dist);
+ ThingSpeak.setField(3, pulseRaw);
+ ThingSpeak.setField(4, ldrRaw);
+ ThingSpeak.setField(5, gasRaw);
+ int status = ThingSpeak.writeFields(channelID, writeKey);
+ Serial.println(status == 200 ? "Upload OK" : "Upload failed");
+ delay(20000); // ThingSpeak free update interval: generally >=15 s
+}
+
+  ============================ALL DATA TO MQTT OF SENSORS=========================================
+
+
+#include <ESP8266WiFi.h>
+#include <PubSubClient.h>
+#include <Wire.h>
+#include <Adafruit_ADS1X15.h>
+const char* ssid = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
+const char* broker = "broker.hivemq.com";
+const int port = 1883;
+const char* topic = "replace-with-unique-id/sensors";
+WiFiClient wifiClient;
+PubSubClient mqtt(wifiClient);
+Adafruit_ADS1115 ads;
+#define IR_PIN D7
+#define TRIG_PIN D5
+#define ECHO_PIN D6 // ECHO through voltage divider
+float distanceCm() {
+ digitalWrite(TRIG_PIN, LOW); delayMicroseconds(2);
+ digitalWrite(TRIG_PIN, HIGH); delayMicroseconds(10);
+ digitalWrite(TRIG_PIN, LOW);
+ unsigned long us = pulseIn(ECHO_PIN, HIGH, 30000UL);
+ return us == 0 ? -1.0 : us * 0.0343f / 2.0f;
+}
+void connectWiFi() {
+ WiFi.begin(ssid, password);
+ while (WiFi.status() != WL_CONNECTED) delay(500);
+}
+void reconnectMQTT() {
+ while (!mqtt.connected()) {
+ String id = "ESP8266-" + String(ESP.getChipId(), HEX);
+ if (!mqtt.connect(id.c_str())) delay(3000);
+ }
+}
+void setup() {
+ Serial.begin(115200);
+ pinMode(IR_PIN, INPUT);
+ pinMode(TRIG_PIN, OUTPUT);
+ pinMode(ECHO_PIN, INPUT);
+ Wire.begin(D2, D1);
+ if (!ads.begin()) { Serial.println("ADS1115 missing"); while (1) delay(1000); }
+ ads.setGain(GAIN_ONE); // inputs must stay <= 3.3 V
+ connectWiFi();
+ mqtt.setServer(broker, port);
+}
+void loop() {
+ if (WiFi.status() != WL_CONNECTED) connectWiFi();
+ if (!mqtt.connected()) reconnectMQTT();
+ mqtt.loop();
+ int ir = digitalRead(IR_PIN);
+ float dist = distanceCm();
+ int pulseRaw = ads.readADC_SingleEnded(0);
+ int ldrRaw = ads.readADC_SingleEnded(1);
+ int gasRaw = ads.readADC_SingleEnded(2);
+ char payload[180];
+ snprintf(payload, sizeof(payload),
+ "{\"ir\":%d,\"distance_cm\":%.1f,\"pulse_raw\":%d,\"ldr_raw\":%d,\"gas_raw\":%d}",
+ ir, dist, pulseRaw, ldrRaw, gasRaw);
+ Serial.println(payload);
+ mqtt.publish(topic, payload);
+ delay(5000);
+}
