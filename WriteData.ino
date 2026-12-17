@@ -159,5 +159,68 @@ SAME ONE UPPER LEG TO A5
  BREADBOARD - TO GND
  + TO 5V
 
+ ============================PULSE SENSOR=========================================
+
 
  
+#define PULSE_PIN A0
+
+int threshold = 550;
+
+unsigned long lastBeatTime = 0;
+int bpm = 0;
+
+bool pulseDetected = false;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(PULSE_PIN, INPUT);
+
+  Serial.println("HEARTBEAT MONITOR");
+  Serial.println("Place your finger on the sensor");
+}
+
+void loop() {
+
+  int pulseValue = analogRead(PULSE_PIN);
+
+  Serial.print("Pulse Value: ");
+  Serial.println(pulseValue);
+
+  if (pulseValue > threshold && !pulseDetected) {
+
+    unsigned long currentTime = millis();
+
+    if (lastBeatTime > 0) {
+
+      unsigned long interval = currentTime - lastBeatTime;
+
+      if (interval >= 300 && interval <= 2000) {
+        bpm = 60000 / interval;
+
+        Serial.print("Heart Rate: ");
+        Serial.print(bpm);
+        Serial.println(" BPM");
+      }
+    }
+
+    lastBeatTime = currentTime;
+    pulseDetected = true;
+  }
+
+  if (pulseValue < threshold) {
+    pulseDetected = false;
+  }
+
+  delay(10);
+}
+
+
+
+S - A0
++(VCC) - 5V
+-(GND) - GND
+ 
+
+
+  ============================PULSE SENSOR=========================================
