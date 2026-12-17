@@ -476,8 +476,355 @@ void uploadToThingSpeak() {
 }
 
 
+========================================THINGSPEAK IR SENSOR==========================
 
 
+
+#include <ESP8266WiFi.h>
+#include <ESP8266HTTPClient.h>
+
+// WiFi details
+const char* ssid = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
+
+// ThingSpeak API Key
+String apiKey = "YOUR_WRITE_API_KEY";
+
+// Ultrasonic sensor pins
+#define TRIG_PIN D5
+#define ECHO_PIN D6
+
+unsigned long lastUploadTime = 0;
+
+WiFiClient client;
+
+void setup() {
+
+  Serial.begin(9600);
+
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+
+  // Connect to WiFi
+  Serial.println("Connecting to WiFi...");
+
+  WiFi.begin(ssid, password);
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println();
+  Serial.println("WiFi Connected!");
+
+  Serial.println("Ultrasonic Monitoring Started");
+}
+
+void loop() {
+
+  // Send ultrasonic pulse
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+
+  digitalWrite(TRIG_PIN, LOW);
+
+  // Read echo duration
+  long duration = pulseIn(ECHO_PIN, HIGH, 30000);
+
+  // Calculate distance in cm
+  float distance = duration * 0.0343 / 2;
+
+  if (duration == 0) {
+
+    Serial.println("No object detected or out of range");
+
+  }
+  else {
+
+    Serial.print("Distance: ");
+    Serial.print(distance);
+    Serial.println(" cm");
+
+    // Upload every 20 seconds
+    if (millis() - lastUploadTime >= 20000) {
+
+      lastUploadTime = millis();
+
+      uploadToThingSpeak(distance);
+    }
+  }
+
+  delay(500);
+}
+
+// Upload distance to ThingSpeak
+void uploadToThingSpeak(float distance) {
+
+  if (WiFi.status() == WL_CONNECTED) {
+
+    HTTPClient http;
+
+    String url = "http://api.thingspeak.com/update?api_key=";
+    url += apiKey;
+    url += "&field5=";
+    url += String(distance, 2);
+
+    http.begin(client, url);
+
+    int responseCode = http.GET();
+
+    if (responseCode > 0) {
+
+      Serial.println("Distance Data Uploaded!");
+
+      Serial.print("ThingSpeak Response: ");
+      Serial.println(responseCode);
+
+    }
+    else {
+
+      Serial.println("Upload Failed!");
+    }
+
+    http.end();
+  }
+
+  else {
+
+    Serial.println("WiFi Disconnected!");
+  }
+}
+
+
+
+VCC - 5V/VIN
+GND - GND
+TRIG - D5
+ECHO - D6
+
+
+
+========================================THINGSPEAK IR SENSOR==========================
+
+
+
+#include <ESP8266WiFi.h>
+#include <ESP8266HTTPClient.h>
+
+// WiFi details
+const char* ssid = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
+
+// ThingSpeak API Key
+String apiKey = "YOUR_WRITE_API_KEY";
+
+// IR sensor pin
+#define IR_PIN D5
+
+unsigned long lastUploadTime = 0;
+
+WiFiClient client;
+
+void setup() {
+
+  Serial.begin(9600);
+
+  pinMode(IR_PIN, INPUT);
+
+  // Connect to WiFi
+  Serial.println("Connecting to WiFi...");
+
+  WiFi.begin(ssid, password);
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println();
+  Serial.println("WiFi Connected!");
+
+  Serial.println("IR Monitoring Started");
+}
+
+void loop() {
+
+  // Read IR sensor
+  int irValue = digitalRead(IR_PIN);
+
+  int objectStatus;
+
+  // Most IR obstacle sensors give LOW when object is detected
+  if (irValue == LOW) {
+
+    objectStatus = 1;
+    Serial.println("OBJECT DETECTED!");
+
+  }
+  else {
+
+    objectStatus = 0;
+    Serial.println("NO OBJECT DETECTED");
+
+  }
+
+  // Upload every 20 seconds
+  if (millis() - lastUploadTime >= 20000) {
+
+    lastUploadTime = millis();
+
+    uploadToThingSpeak(objectStatus);
+  }
+
+  delay(500);
+}
+
+// Upload data to ThingSpeak
+void uploadToThingSpeak(int objectStatus) {
+
+  if (WiFi.status() == WL_CONNECTED) {
+
+    HTTPClient http;
+
+    String url = "http://api.thingspeak.com/update?api_key=";
+    url += apiKey;
+    url += "&field3=";
+    url += String(objectStatus);
+
+    http.begin(client, url);
+
+    int responseCode = http.GET();
+
+    if (responseCode > 0) {
+
+      Serial.println("IR Data Uploaded!");
+
+      Serial.print("ThingSpeak Response: ");
+      Serial.println(responseCode);
+
+    }
+    else {
+
+      Serial.println("Upload Failed!");
+    }
+
+    http.end();
+  }
+
+  else {
+
+    Serial.println("WiFi Disconnected!");
+  }
+}
+
+
+
+
+
+
+========================================THINGSPEAK GAS SENSOR==========================
+
+
+
+#include <ESP8266WiFi.h>
+#include <ESP8266HTTPClient.h>
+
+// WiFi details
+const char* ssid = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
+
+// ThingSpeak API Key
+String apiKey = "YOUR_WRITE_API_KEY";
+
+// Gas sensor pin
+#define GAS_PIN A0
+
+unsigned long lastUploadTime = 0;
+
+WiFiClient client;
+
+void setup() {
+
+  Serial.begin(9600);
+
+  pinMode(GAS_PIN, INPUT);
+
+  // Connect to WiFi
+  Serial.println("Connecting to WiFi...");
+
+  WiFi.begin(ssid, password);
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println();
+  Serial.println("WiFi Connected!");
+
+  Serial.println("Gas Monitoring Started");
+}
+
+void loop() {
+
+  // Read gas sensor
+  int gasValue = analogRead(GAS_PIN);
+
+  Serial.print("Gas Sensor Value: ");
+  Serial.println(gasValue);
+
+  // Upload data every 20 seconds
+  if (millis() - lastUploadTime >= 20000) {
+
+    lastUploadTime = millis();
+
+    uploadToThingSpeak(gasValue);
+  }
+
+  delay(500);
+}
+
+// Upload gas value to ThingSpeak
+void uploadToThingSpeak(int gasValue) {
+
+  if (WiFi.status() == WL_CONNECTED) {
+
+    HTTPClient http;
+
+    String url = "http://api.thingspeak.com/update?api_key=";
+    url += apiKey;
+    url += "&field2=";
+    url += String(gasValue);
+
+    http.begin(client, url);
+
+    int responseCode = http.GET();
+
+    if (responseCode > 0) {
+
+      Serial.println("Gas Data Uploaded!");
+
+      Serial.print("ThingSpeak Response: ");
+      Serial.println(responseCode);
+
+    }
+    else {
+
+      Serial.println("Upload Failed!");
+    }
+
+    http.end();
+  }
+
+  else {
+
+    Serial.println("WiFi Disconnected!");
+  }
+}
 
 ========================================THINGSPEAK==========================
 
