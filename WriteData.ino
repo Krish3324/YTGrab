@@ -337,3 +337,82 @@ void loop() {
  mqtt.publish(topic, payload);
  delay(5000);
 }
+
+
+
+
+
+
+
+
+
+
+========================================THINGSPEAK==========================
+
+ #include <ESP8266WiFi.h>
+#include <ThingSpeak.h>
+
+#define LDR_PIN A0
+
+// WiFi Details
+const char* ssid = "YOUR_WIFI";
+const char* password = "YOUR_PASSWORD";
+
+// ThingSpeak Details
+WiFiClient client;
+
+unsigned long myChannelNumber = YOUR_CHANNEL_ID;
+const char* myWriteAPIKey = "YOUR_WRITE_API_KEY";
+
+void setup() {
+
+  Serial.begin(9600);
+
+  // Connect to WiFi
+  WiFi.begin(ssid, password);
+
+  Serial.print("Connecting to WiFi");
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println();
+  Serial.println("WiFi Connected!");
+
+  // Initialize ThingSpeak
+  ThingSpeak.begin(client);
+}
+
+void loop() {
+
+  // Read LDR Sensor
+  int ldrValue = analogRead(LDR_PIN);
+
+  Serial.print("LDR Value = ");
+  Serial.println(ldrValue);
+
+  // Send LDR value to ThingSpeak
+  int x = ThingSpeak.writeField(
+    myChannelNumber,
+    1,
+    ldrValue,
+    myWriteAPIKey
+  );
+
+  if (x == 200) {
+    Serial.println("ThingSpeak update successful");
+  }
+  else {
+    Serial.print("ThingSpeak error: ");
+    Serial.println(x);
+  }
+
+  Serial.println("--------------------");
+
+  // Wait 20 seconds
+  delay(20000);
+}
+
+
