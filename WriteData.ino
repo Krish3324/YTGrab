@@ -339,9 +339,141 @@ void loop() {
 }
 
 
+========================================THINGSPEAK PULSE SENSOR==========================
 
 
 
+
+#include <ESP8266WiFi.h>
+#include <ESP8266HTTPClient.h>
+
+// Wi-Fi details
+const char* ssid = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
+
+// ThingSpeak Write API Key
+String apiKey = "YOUR_WRITE_API_KEY";
+
+// Pulse sensor pin
+#define PULSE_PIN A0
+
+int threshold = 550;
+
+unsigned long lastBeatTime = 0;
+unsigned long lastUploadTime = 0;
+
+int bpm = 0;
+bool beatDetected = false;
+
+WiFiClient client;
+
+void setup() {
+
+  Serial.begin(9600);
+
+  pinMode(PULSE_PIN, INPUT);
+
+  // Connect to Wi-Fi
+  Serial.println("Connecting to WiFi...");
+
+  WiFi.begin(ssid, password);
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println();
+  Serial.println("WiFi Connected!");
+  Serial.println("Heartbeat Monitoring Started");
+}
+
+void loop() {
+
+  // Read pulse sensor
+  int pulseValue = analogRead(PULSE_PIN);
+
+  // Detect heartbeat
+  if (pulseValue > threshold && !beatDetected) {
+
+    unsigned long currentTime = millis();
+
+    if (lastBeatTime != 0) {
+
+      unsigned long interval = currentTime - lastBeatTime;
+
+      if (interval >= 300 && interval <= 2000) {
+
+        bpm = 60000 / interval;
+
+        Serial.print("Heartbeat: ");
+        Serial.print(bpm);
+        Serial.println(" BPM");
+
+      }
+    }
+
+    lastBeatTime = currentTime;
+    beatDetected = true;
+  }
+
+  if (pulseValue < threshold) {
+    beatDetected = false;
+  }
+
+  // Upload data every 20 seconds
+  if (millis() - lastUploadTime >= 20000) {
+
+    lastUploadTime = millis();
+
+    if (bpm > 0 && millis() - lastBeatTime < 5000) {
+
+      uploadToThingSpeak();
+    }
+    else {
+      Serial.println("Waiting for valid heartbeat...");
+    }
+  }
+
+  delay(10);
+}
+
+// Upload BPM to ThingSpeak
+void uploadToThingSpeak() {
+
+  if (WiFi.status() == WL_CONNECTED) {
+
+    HTTPClient http;
+
+    String url = "http://api.thingspeak.com/update?api_key=";
+    url += apiKey;
+    url += "&field1=";
+    url += String(bpm);
+
+    http.begin(client, url);
+
+    int responseCode = http.GET();
+
+    if (responseCode > 0) {
+
+      Serial.println("Data Uploaded Successfully!");
+
+      Serial.print("ThingSpeak Response: ");
+      Serial.println(responseCode);
+
+    }
+    else {
+
+      Serial.println("Upload Failed!");
+    }
+
+    http.end();
+  }
+  else {
+
+    Serial.println("WiFi Disconnected!");
+  }
+}
 
 
 
